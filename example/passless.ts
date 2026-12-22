@@ -7,6 +7,6 @@ export const { Gate, POST, hasAccess } = createPassless({
   workEmailOnly: true,
   rememberDays: 30,
   notify: false,
-  theme: { accent: "#153b2b", fg: "#18271f", muted: "#58665d" },
+  theme: { accent: "#111111", fg: "#1f1f1f", muted: "#5e5e5e" },
   demo: process.env.PASSLESS_DEMO !== "false",
 });

@@ -4,7 +4,7 @@ Keep your existing portfolio. A link and a script open the Passless dialog on yo
 
 ## Preview
 
-[Download the standalone ZIP](https://github.com/conceptnothin/passless/releases/download/v0.2.0/passless-standalone-0.2.0.zip), unzip it, and open a terminal in the extracted folder. With Node.js 22 or newer run
+[Download the standalone ZIP](https://github.com/conceptnothin/passless/releases/download/v0.3.0/passless-standalone-0.3.0.zip), unzip it, and open a terminal in the extracted folder. With Node.js 22 or newer run
 
 ```sh
 node server.mjs --demo

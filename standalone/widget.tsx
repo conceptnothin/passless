@@ -3,7 +3,31 @@ import { flushSync } from "react-dom";
 import { Form } from "../packages/passless/src/form";
 import css from "../packages/passless/styles.css";
 
-const host = new URL((document.currentScript as HTMLScriptElement).src).origin;
+const script = document.currentScript as HTMLScriptElement;
+const host = new URL(script.src).origin;
+// Optional mapping keeps Framer and Webflow buttons, links and interactions intact.
+const target = script.dataset.passlessLink;
+const mapped = script.dataset.passlessStory;
+function projectFor(link: HTMLElement) {
+  const direct = link.dataset.passless;
+  if (direct) return direct;
+  const href = link.getAttribute("href");
+  if (!href) return;
+  const url = new URL(href, location.href);
+  if (target && mapped) {
+    const configured = new URL(target, location.href);
+    if (
+      configured.href === url.href ||
+      (target.startsWith("#") &&
+        target === url.hash &&
+        url.origin === location.origin)
+    )
+      return mapped;
+  }
+  if (url.origin === host)
+    return url.pathname.match(/^\/work\/([a-z0-9-]+)\/?$/)?.[1];
+}
+
 async function transport(body: object) {
   const res = await fetch(host + "/api/passless", {
     method: "POST",
@@ -73,30 +97,35 @@ async function show(project: string) {
   document.documentElement.style.overflow = "hidden";
   shadow.querySelector<HTMLButtonElement>(".pl-root>.pl-primary")!.click();
 }
-document.addEventListener("click", (event) => {
-  const link =
-    event.target instanceof Element
-      ? event.target.closest<HTMLElement>("[data-passless]")
-      : null;
-  const project = link?.dataset.passless;
-  if (
-    !link ||
-    !project ||
-    event.defaultPrevented ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
-    event.altKey
-  )
-    return;
-  event.preventDefault();
-  if (link.getAttribute("aria-busy") === "true") return;
-  link.setAttribute("aria-busy", "true");
-  show(project)
-    .catch(() => {
-      if (location.origin !== host)
-        location.assign(host + "/work/" + encodeURIComponent(project));
-      else window.alert("Unable to open this study. Please try again.");
-    })
-    .finally(() => link.removeAttribute("aria-busy"));
-});
+document.addEventListener(
+  "click",
+  (event) => {
+    const link =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>("[data-passless],a[href]")
+        : null;
+    const project = link && projectFor(link);
+    if (
+      !link ||
+      !project ||
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (link.getAttribute("aria-busy") === "true") return;
+    link.setAttribute("aria-busy", "true");
+    show(project)
+      .catch(() => {
+        if (location.origin !== host)
+          location.assign(host + "/work/" + encodeURIComponent(project));
+        else window.alert("Unable to open this study. Please try again.");
+      })
+      .finally(() => link.removeAttribute("aria-busy"));
+  },
+  true,
+);

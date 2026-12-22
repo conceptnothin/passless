@@ -52,7 +52,16 @@ try {
       await page.getByLabel("Four-digit code").getAttribute("autocomplete"),
       "one-time-code",
     );
-    await page.getByLabel("Four-digit code").fill(digits);
+    const input = page.getByLabel("Four-digit code");
+    await input.fill("12");
+    await input.press("ArrowLeft");
+    await page
+      .locator('.pl-digits span:nth-of-type(2)[data-active="true"]')
+      .waitFor();
+    await input.fill(digits === "0000" ? "0001" : "0000");
+    await page.getByText(/Incorrect or expired/).waitFor();
+    await input.fill(digits);
+    await page.getByText("Access granted").waitFor();
 
     await page.getByText("Start with the platform.").waitFor();
     await page.reload();

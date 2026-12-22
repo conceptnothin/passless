@@ -67,6 +67,7 @@ export function Form({
     ]),
   ) as CSSProperties;
   const [email, setEmail] = useState("");
+  const [cursor, setCursor] = useState(0);
   const [code, setCode] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [pending, setPending] = useState("");
@@ -104,6 +105,16 @@ export function Form({
     before.current = form.current?.offsetHeight ?? 0;
     setChallenge(next);
   }
+  function positionDigit(event: React.PointerEvent<HTMLInputElement>) {
+    const field = event.currentTarget;
+    const slots = field.parentElement!.querySelectorAll("span");
+    const index = Array.from(slots).findIndex(
+      (slot) => event.clientX < slot.getBoundingClientRect().right + 6,
+    );
+    const position = Math.min(index < 0 ? 3 : index, field.value.length);
+    field.setSelectionRange(position, position + 1);
+    setCursor(position);
+  }
   const title = challenge ? (demo ? t.demoTitle : t.codeTitle) : t.title;
   useEffect(() => {
     if (wait > 0) {
@@ -129,6 +140,7 @@ export function Form({
         setError(data.error);
         if (action === "verify") {
           setCode("");
+          setCursor(0);
           digits.current?.focus();
         }
       } else if (data.ok) {
@@ -140,6 +152,7 @@ export function Form({
       } else if (data.id) {
         switchStep(data);
         setCode("");
+        setCursor(0);
         setWait(60);
       } else throw Error();
     } catch {
@@ -182,7 +195,7 @@ export function Form({
             strokeLinejoin="round"
           >
             {success ? (
-              <path d="m5 12 4 4L19 6" />
+              <path className="pl-tick" pathLength="1" d="m5 12 4 4L19 6" />
             ) : challenge ? (
               <>
                 <rect x="2" y="5" width="20" height="14" rx="3" />
@@ -217,9 +230,17 @@ export function Form({
             )}
           </p>
           {challenge ? (
-            <div className="pl-digits">
+            <div
+              className="pl-digits"
+              data-error={!!error}
+              data-ready={success}
+            >
               <input
                 ref={digits}
+                onPointerUp={positionDigit}
+                onSelect={(event) =>
+                  setCursor(event.currentTarget.selectionStart ?? 0)
+                }
                 name="one-time-code"
                 enterKeyHint="done"
                 autoFocus
@@ -235,6 +256,7 @@ export function Form({
                 onChange={(e) => {
                   const next = e.target.value.replace(/\D/g, "");
                   setCode(next);
+                  setCursor(e.currentTarget.selectionStart ?? next.length);
                   setError("");
                   if (next.length === 4) void submit("verify", next);
                 }}
@@ -242,7 +264,7 @@ export function Form({
               {[0, 1, 2, 3].map((i) => (
                 <span
                   aria-hidden="true"
-                  data-active={i === code.length}
+                  data-active={i === cursor && !pending && !success}
                   key={i}
                 >
                   <b key={code[i]}>{code[i]}</b>
@@ -306,10 +328,27 @@ export function Form({
           className="pl-primary"
           disabled={!!pending || success}
           data-success={success}
+          onPointerDown={(event) => {
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const button = event.currentTarget;
+            const box = button.getBoundingClientRect();
+            const dot = button.querySelector("em")!;
+            dot.style.left = event.clientX - box.left + "px";
+            dot.style.top = event.clientY - box.top + "px";
+            dot.getAnimations().forEach((a) => a.cancel());
+            dot.animate(
+              [
+                { transform: "translate(-50%,-50%) scale(0)", opacity: 0.2 },
+                { transform: "translate(-50%,-50%) scale(1)", opacity: 0 },
+              ],
+              { duration: 420, easing: "ease-out" },
+            );
+          }}
         >
+          <em aria-hidden="true" />
           <span aria-live="polite" key={button}>
             {pending && <i aria-hidden="true" />}
-            {success && "✓ "}
+
             {button}
           </span>
         </button>
@@ -330,6 +369,7 @@ export function Form({
                 setAccepted(false);
                 setError("");
                 setCode("");
+                setCursor(0);
               }}
             >
               {t.change}

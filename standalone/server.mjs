@@ -101,7 +101,7 @@ const html = (s) =>
 const page = (content) =>
   '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
   html(options.name) +
-  "</title><style>body{margin:10vh auto;max-width:680px;padding:0 24px;font:18px/1.65 system-ui;background:#f9faf7;color:#17251e}h1{line-height:1.15;letter-spacing:-.04em}a{color:inherit}button{font:inherit;padding:10px 20px;border:none;background:#173e2c;color:white;border-radius:12px;cursor:pointer}</style><main>" +
+  "</title><style>body{margin:10vh auto;max-width:680px;padding:0 24px;font:18px/1.65 system-ui;background:#f9f9f9;color:#1e1e1e}h1{line-height:1.15;letter-spacing:-.04em}a{color:inherit}button{font:inherit;padding:10px 20px;border:none;background:#111111;color:white;border-radius:12px;cursor:pointer}</style><main>" +
   content +
   '</main><script defer src="/passless.js"></script></html>';
 const entry = (slug) =>

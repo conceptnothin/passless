@@ -14,15 +14,30 @@
     "test:browser": "node tests/browser.mjs",
     "build:standalone": "npm run build:package && node standalone/build.mjs",
     "demo:standalone": "npm run build:standalone && node standalone/dist/server.mjs --demo",
-    "test:standalone": "npm run build:standalone && node tests/standalone.mjs"
+    "test:standalone": "npm run build:standalone && node tests/standalone.mjs",
+    "deploy": "wrangler deploy",
+    "build:cloud": "node cloud/build.mjs",
+    "test:cloud": "npm run build:cloud && node tests/cloud.mjs"
   },
   "devDependencies": {
     "@types/node": "22.13.10",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "esbuild": "^0.28.2",
+    "miniflare": "5.20261217.1",
     "playwright": "^1.66.1",
     "prettier": "3.6.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "^4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "RESEND_API_KEY": {
+        "description": "Your own sending-only API key from [Resend](https://resend.com/api-keys). Keep it private."
+      },
+      "PASSLESS_ADMIN": {
+        "description": "Create a new random password of at least 20 characters. Save it in your password manager to access /setup."
+      }
+    }
   }
 }

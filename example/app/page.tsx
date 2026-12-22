@@ -12,18 +12,18 @@ export default function Page() {
         <div className="art" aria-hidden="true">
           <svg viewBox="0 0 480 300" fill="none" strokeWidth="20">
             <path
-              stroke="#ff6a39"
+              stroke="#bababa"
               d="M-30 48H90Q120 48 146 74L290 218Q310 238 340 238H520"
             />
             <path
-              stroke="#cce993"
+              stroke="#eeeeee"
               d="M-30 235H105Q135 235 155 215L300 70Q320 50 350 50H510"
             />
             <path
-              stroke="#6babff"
+              stroke="#828282"
               d="M-20 266H120Q150 266 170 246L315 101Q335 81 365 81H510"
             />
-            <g stroke="#17281e" strokeWidth="6" fill="#f8f9ec">
+            <g stroke="#111111" strokeWidth="6" fill="#ffffff">
               <circle cx="85" cy="48" r="12" />
               <circle cx="365" cy="50" r="12" />
               <circle cx="85" cy="266" r="12" />

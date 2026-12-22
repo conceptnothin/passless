@@ -8,8 +8,8 @@ body {
   font:
     16px/1.5 Arial,
     sans-serif;
-  background: #f6f6ef;
-  color: #19251f;
+  background: #f4f4f4;
+  color: #1f1f1f;
 }
 header,
 footer {
@@ -19,7 +19,7 @@ footer {
   padding: 24px 0;
 }
 header {
-  border-bottom: 1px solid #d1d7cc;
+  border-bottom: 1px solid #d1d1d1;
 }
 header strong {
   font-size: 21px;
@@ -34,7 +34,7 @@ main {
   padding: 56px 0;
 }
 .art {
-  background: #17281e;
+  background: #111111;
   border-radius: 18px;
   overflow: hidden;
 }
@@ -64,7 +64,7 @@ article h2 {
   margin: 12px 0;
 }
 footer {
-  border-top: 1px solid #d1d7cc;
+  border-top: 1px solid #d1d1d1;
   font-size: 14px;
 }
 a {

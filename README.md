@@ -9,7 +9,15 @@ The form opens in a **centered dialog on desktop** and a **bottom sheet on phone
   <img src="docs/mobile.png" alt="Mobile bottom sheet over the Atlas portfolio example" width="21%">
 </p>
 
-[Use any site](#use-any-site) · [Try the demo](#try-the-demo) · [Install](#install-in-an-existing-portfolio) · [Customize](#make-it-yours) · [Go live](#go-live) · [Privacy](#privacy-and-limits)
+[Framer and Webflow](#connect-framer-or-webflow) · [Other options](#use-any-site) · [Try the demo](#try-the-demo) · [Install](#install-in-an-existing-portfolio) · [Customize](#make-it-yours) · [Go live](#go-live) · [Privacy](#privacy-and-limits)
+
+## Connect Framer or Webflow
+
+**[Deploy to your Cloudflare account](https://deploy.workers.cloudflare.com/?url=https://github.com/conceptnothin/passless)** · [Setup guide and screenshots](cloud/README.md)
+
+Use your own Resend sender and Cloudflare account. No Node.js server or separate database setup is needed. Configure your Resend key and a private setup password in Cloudflare. Open `/setup` on your Worker to paste your stories and choose the confidentiality settings.
+
+Point each existing button to its generated link and paste one script into your site. Or select **Copy AI prompt** and give your site builder the generated instructions. Readers see the popup on your portfolio. Verified readers open the private text on your Worker.
 
 ## Use any site
 
@@ -17,11 +25,11 @@ The form opens in a **centered dialog on desktop** and a **bottom sheet on phone
 
 | Your website | How to connect |
 | --- | --- |
-| HTML, WordPress, Webflow, Framer or another builder with page-level custom scripts | Add the link and script below. The popup appears over your existing page. |
+| HTML, WordPress or another site with page-level scripts and your own Node host | Add the link and script below. The popup appears over your existing page. |
 | A site that only accepts links | Link to a story on your reader. Readers verify there. |
 | Next.js App Router | Use [the package](#install-in-an-existing-portfolio) to unlock stories in place. |
 
-[Download the standalone reader](https://github.com/conceptnothin/passless/releases/download/v0.2.0/passless-standalone-0.2.0.zip) · [Setup and hosting guide](standalone/README.md)
+[Download the standalone reader](https://github.com/conceptnothin/passless/releases/download/v0.3.0/passless-standalone-0.3.0.zip) · [Setup and hosting guide](standalone/README.md)
 
 With the ZIP extracted, run `node server.mjs --demo` and visit [127.0.0.1:4310](http://127.0.0.1:4310). The standalone reader uses Node.js 22+ and has no install step. For a live site, host the reader on your own domain, add your private HTML stories and allow your portfolio origin. Then paste this into your public site, using your own reader URL.
 
@@ -36,7 +44,7 @@ After verification, the standalone reader opens the story on its own domain. Kee
 
 For the Next.js example, follow the steps below.
 
-Use Node.js 22 or later and npm. You can also fork this repo and edit [the example](example/app/page.tsx) as a starting point.
+Use Node.js 24 and npm for local development. You can also fork this repo and edit [the example](example/app/page.tsx) as a starting point.
 
 ```sh
 git clone https://github.com/conceptnothin/passless.git
@@ -51,14 +59,14 @@ The demo runs locally with temporary memory and sends no email. Use only sample 
 
 ## Install in an existing portfolio
 
-Already using another site builder? Follow [the standalone instructions](standalone/README.md). The rest of this section is for Next.js.
+Using a site builder? Follow [the no-server setup](cloud/README.md). The rest of this section is for Next.js.
 
 The optional Next.js package targets Next.js 16 App Router, React 19 and the Node.js runtime. The site needs a server and JavaScript. Static export, Pages Router and sites hosted under a base path are outside the scope of this release.
 
 **1. Install the versioned package from GitHub Releases.** No fork, registry account or GitHub token is needed.
 
 ```sh
-npm install https://github.com/conceptnothin/passless/releases/download/v0.2.0/conceptnothin-passless-0.2.0.tgz
+npm install https://github.com/conceptnothin/passless/releases/download/v0.3.0/conceptnothin-passless-0.3.0.tgz
 ```
 
 **2. Create `passless.ts` next to the `app` folder.** If you use `src/app`, put this in `src/passless.ts`. Keep this file server-side.
@@ -132,13 +140,13 @@ copy: {
 theme: {
   font: 'var(--font-sans, system-ui)',
   headingFont: 'Georgia, serif',
-  bg: '#fffefa',
-  fg: '#1c2822',
-  accent: '#164532',
+  bg: '#ffffff',
+  fg: '#222222',
+  accent: '#111111',
   onAccent: '#ffffff',
   radius: '24px',
   controlRadius: '12px',
-  backdrop: 'rgb(12 20 18 / 45%)',
+  backdrop: 'rgb(0 0 0 / 40%)',
 },
 ```
 
@@ -155,7 +163,7 @@ See [all copy keys and theme tokens](packages/passless/src/copy.ts) and [the sty
 
 ## Go live
 
-For standalone sites use the [reader deployment guide](standalone/README.md). For the Next.js package follow these steps.
+For Framer and Webflow use the [Cloudflare setup](cloud/README.md). For standalone sites use the [reader deployment guide](standalone/README.md). For the Next.js package follow these steps.
 
 1. Verify a sending domain in [Resend](https://resend.com/domains) and [create an API key](https://resend.com/api-keys). Use a sender on that domain.
 2. Create a database in [Upstash Redis](https://console.upstash.com/redis). Copy its REST URL and read/write REST token. The store must allow Redis scripts.
@@ -198,6 +206,10 @@ Passless uses a single `autocomplete="one-time-code"` input, visually split into
 | The form shows a demo code | Set `PASSLESS_DEMO=false` and restart the development server. |
 | The popup looks unstyled | Import the package CSS in the root layout. Check global button, input and dialog rules. |
 | Access resets | Check cookies, consistent secret, policy settings and host. |
+
+## Interaction design
+
+Passless uses native dialogs, CSS and the Web Animations API. References include [Transitions.dev](https://transitions.dev/) for modal and state changes, [Board UI](https://www.boardui.com/components/input-otp) for code entry and [Magic UI](https://magicui.design/docs/components/ripple-button) for press feedback. The implementation is custom and honors reduced motion.
 
 ## Contributing
 

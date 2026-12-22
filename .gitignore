@@ -10,3 +10,7 @@ next-env.d.ts
 *.pem
 *.key
 passless-standalone-*.zip
+.dev.vars*
+!.dev.vars.example
+.wrangler/
+cloud/widget.txt
