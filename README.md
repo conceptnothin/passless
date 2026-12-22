@@ -1,0 +1,175 @@
+# Passless
+
+Share portfolio case studies without handing out a password. A reader clicks **Read case study**, enters their email, and types or pastes a four-digit code. The fourth digit triggers verification. One code opens all your gated stories in that browser.
+
+The form opens in a **centered dialog on desktop** and a **bottom sheet on phones**. Only the trigger appears on the page. Readers can close it, press Escape, or swipe down from the handle. Motion respects reduced-motion preferences.
+
+<p>
+  <img src="docs/demo.png" alt="Desktop dialog with a work email field and a confidentiality checkbox" width="73%">
+  <img src="docs/mobile.png" alt="Mobile bottom sheet over the Atlas portfolio example" width="21%">
+</p>
+
+[Try the demo](#try-the-demo) · [Install](#install-in-an-existing-portfolio) · [Customize](#make-it-yours) · [Go live](#go-live) · [Privacy](#privacy-and-limits)
+
+## Try the demo
+
+Use Node.js 22 or later and npm. You can also fork this repo and edit [the example](example/app/page.tsx) as a starting point.
+
+```sh
+git clone https://github.com/conceptnothin/passless.git
+cd passless
+npm ci
+npm run dev
+```
+
+Open [127.0.0.1:3000](http://127.0.0.1:3000). Click **Read case study**, use `alex@studio.example`, check the box and choose **Get demo code**. Enter the four digits shown in the popup. **Lock portfolio** resets access.
+
+The demo runs locally with temporary memory and sends no email. Use only sample content. You can change the checkbox, copy and theme in [example/passless.ts](example/passless.ts). The demo option only runs in development. Production requires the credentials below.
+
+## Install in an existing portfolio
+
+Passless v0.1 targets Next.js 16 App Router, React 19 and the Node.js runtime. The site needs a server and JavaScript. Static export, Pages Router and sites hosted under a base path are outside the scope of this release.
+
+**1. Install the versioned package from GitHub Releases.** No fork, registry account or GitHub token is needed.
+
+```sh
+npm install https://github.com/conceptnothin/passless/releases/download/v0.1.0/conceptnothin-passless-0.1.0.tgz
+```
+
+**2. Create `passless.ts` next to the `app` folder.** If you use `src/app`, put this in `src/passless.ts`. Keep this file server-side.
+
+```ts
+import { createPassless } from '@conceptnothin/passless'
+
+export const { Gate, POST, hasAccess } = createPassless({
+  name: 'Rowan Studio',
+  projects: { atlas: 'Atlas transit redesign' },
+  workEmailOnly: true,
+  confidentiality: 'I’ll keep this work private and ask before sharing it.',
+  rememberDays: 30,
+  demo: process.env.PASSLESS_DEMO === 'true',
+})
+```
+
+**3. Create `app/api/passless/route.ts`** and import the stylesheet once in your root layout.
+
+```ts
+// app/api/passless/route.ts
+export { POST } from '../../../passless'
+```
+
+```tsx
+// app/layout.tsx
+import '@conceptnothin/passless/styles.css'
+```
+
+**4. Wrap the private part of a server-rendered page.** Leave the public preview outside the gate.
+
+```tsx
+// app/atlas/page.tsx
+import { Gate } from '../../passless'
+import { LockButton } from '@conceptnothin/passless'
+
+export default function Atlas() {
+  return (
+    <main>
+      <h1>Atlas</h1>
+      <p>A new way to find your next train.</p>
+      <Gate project="atlas">
+        <article>
+          <h2>Behind the scenes</h2>
+          <p>Replace this paragraph with your private story.</p>
+          <LockButton label="Lock portfolio" />
+        </article>
+      </Gate>
+    </main>
+  )
+}
+```
+
+Set `PASSLESS_DEMO=true` in `.env.local`, restart `npm run dev` and visit `http://localhost:3000/atlas`. Add each additional slug and title to `projects`, then use the matching slug on its gate. All projects share one access policy.
+
+## Make it yours
+
+Add these options inside `createPassless({ ... })`. The form inherits your site's font by default. Load your fonts in your layout before referencing them.
+
+```ts
+copy: {
+  open: 'View private work',
+  title: 'Take a closer look',
+  intro: 'One code gives you access for {duration}.',
+  placeholder: 'name@company.com',
+  send: 'Email my code',
+  codeTitle: 'Check your email',
+  instructions: 'We sent four digits to {email}.',
+  success: 'You’re in',
+},
+theme: {
+  font: 'var(--font-sans, system-ui)',
+  headingFont: 'Georgia, serif',
+  bg: '#fffefa',
+  fg: '#1c2822',
+  accent: '#164532',
+  onAccent: '#ffffff',
+  radius: '24px',
+  controlRadius: '12px',
+  backdrop: 'rgb(12 20 18 / 45%)',
+},
+```
+
+See [all copy keys and theme tokens](packages/passless/src/copy.ts) and [the stylesheet](packages/passless/styles.css). Override `.pl-root > .pl-primary` to style the launch button separately. Demo mode uses `demoSend` and `demoTitle`. Keep notification disclosures accurate if you rewrite them.
+
+| Option | Default | What it controls |
+| --- | --- | --- |
+| `confidentiality` | `false` | Omit to hide the checkbox, use `true` for the built-in courtesy statement, or pass a custom sentence. When shown, it’s required. |
+| `workEmailOnly` | `true` | Filters common personal email domains. Set to `false` to welcome personal addresses. |
+| `rememberDays` | `30` | Browser access for 1 to 365 days. |
+| `notify` | `false` | Send the owner an email for each successful verification. |
+| `name` | My portfolio | Appears in the reader's email subject. |
+| `demo` | `false` | Local preview only. The included example opts in by default in development. |
+
+## Go live
+
+1. Verify a sending domain in [Resend](https://resend.com/domains) and [create an API key](https://resend.com/api-keys). Use a sender on that domain.
+2. Create a database in [Upstash Redis](https://console.upstash.com/redis). Copy its REST URL and read/write REST token. The store must allow Redis scripts.
+3. Generate a unique server secret with `openssl rand -hex 32`. Keep it stable between deployments.
+4. Copy [the environment template](example/.env.example) into your app's `.env.local` for local testing with real delivery. In the forked demo this file lives in `example/`. Add the same variables to your deployment's server settings, with the public HTTPS origin. Never use a `NEXT_PUBLIC_` prefix or commit credentials.
+
+```dotenv
+PASSLESS_DEMO=false
+PASSLESS_ORIGIN=https://portfolio.example
+PASSLESS_SECRET=replace-with-your-generated-secret
+PASSLESS_FROM="Rowan Studio <access@portfolio.example>"
+RESEND_API_KEY=replace-me
+UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
+UPSTASH_REDIS_REST_TOKEN=replace-me
+# Only required with notify: true
+PASSLESS_NOTIFY_TO=owner@portfolio.example
+```
+
+5. Deploy your app with its normal Next.js server build. For the forked workspace use `npm ci` and `npm run build` at the repository root, then `npm run start -w example`. For a local production build use the exact local origin, including port. Use one canonical host in production and redirect aliases to it.
+6. Test with a fresh browser and an inbox you control. Confirm that the locked response excludes the story, a code arrives, opening a second study requires no new code and clicking **Lock portfolio** hides the private content again. Check owner alerts separately if enabled.
+
+## Privacy and limits
+
+- Passless verifies access to an inbox. A domain filter cannot confirm employment. The optional statement asks readers to respect your work. Only share material you have permission to disclose.
+- The server checks the checkbox at both steps. Changing the statement invalidates earlier sessions. Alerts include the verified address, requested project, time and any accepted wording. This records a verification event, which does not establish that someone read the story. Alerts are best effort.
+- With alerts off, there is no reader directory. Redis stores short-lived keyed digests and counters. Resend processes delivery addresses and message content. Review provider retention and your own inbox practices. The signed, HTTP-only cookie contains an expiry and signature. **Lock portfolio** clears this browser's cookie. Rotate the secret to invalidate all sessions.
+- Codes expire after 10 minutes or five wrong guesses. Resends have a 60-second cooldown. Production caps sends at five per address and 100 per site per hour, plus 15 per IP when the Vercel forwarding header is available.
+- The gate controls server-rendered content. Public files, client bundles, metadata and independent endpoints stay public unless you protect them too. Keep private text in Server Components. Use `await hasAccess()` before serving sensitive files, data or server actions, and return private, uncached responses. Avoid placing private assets in `public/`. See [Next.js authorization guidance](https://nextjs.org/docs/app/guides/authentication).
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| Origin error | Match `PASSLESS_ORIGIN` to the address bar including scheme and local port. |
+| No code | Verify Resend sender, spam folder, API key and Upstash REST credentials. Use a fresh code after restarting the local demo. |
+| The form shows a demo code | Set `PASSLESS_DEMO=false` and restart the development server. |
+| The popup looks unstyled | Import the package CSS in the root layout. Check global button, input and dialog rules. |
+| Access resets | Check cookies, consistent secret, policy settings and host. |
+
+## Contributing
+
+Run `npm test` for policy and request tests, `npm run build` for the example production build and `npm run pack:passless` to build a release archive. For browser tests, run `npx playwright install chromium` and `npm run dev`, then `npm run test:browser` in another terminal. Run `npm run build:package` after editing package source. CI runs the production scripts against a disposable Redis service with mocked email delivery.
+
+[MIT license](LICENSE)

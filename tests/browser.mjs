@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL });
+const origin = process.env.DEMO_URL ?? "http://127.0.0.1:3000";
+try {
+  for (const width of [1280, 375]) {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    page.setDefaultTimeout(8000);
+    page.on("pageerror", (error) => console.error(error.message));
+    const response = await page.goto(origin);
+    assert.equal(response.status(), 200);
+    assert.ok(!(await response.text()).includes("Start with the platform"));
+    assert.equal(await page.getByLabel("Work email").isVisible(), false);
+    {
+      const open = page.getByRole("button", { name: "Read case study" });
+      await open.click();
+      await page.getByRole("button", { name: "Close" }).click();
+      await page.getByRole("dialog").waitFor({ state: "hidden" });
+      await open.click();
+    }
+    const field = page.getByLabel("Work email");
+    if (process.env.SCREENSHOT) {
+      await page.waitForTimeout(550);
+      await page.screenshot({
+        path: width === 1280 ? process.env.SCREENSHOT : "docs/mobile.png",
+      });
+    }
+    const box = await page.getByRole("dialog").boundingBox();
+    if (width < 640) assert.ok(Math.abs(box.y + box.height - 800) < 2);
+    else assert.ok(Math.abs(box.y + box.height / 2 - 400) < 2);
+    await field.fill("demo" + Date.now() + "@studio.example");
+    await page.getByText("Get demo code").click();
+    assert.ok(
+      await page.getByRole("checkbox").evaluate((el) => !el.validity.valid),
+    );
+    await page.getByRole("checkbox").check();
+    assert.ok(
+      await page.evaluate(() => document.body.scrollWidth <= window.innerWidth),
+    );
+
+    await page.getByText("Get demo code").click();
+    const digits = await page.locator(".pl-step strong").innerText();
+    await page.getByLabel("Four-digit code").fill(digits);
+
+    await page.getByText("Start with the platform.").waitFor();
+    await page.reload();
+    await page.getByText("Lock portfolio").click();
+    await page.getByRole("button", { name: "Read case study" }).waitFor();
+    assert.equal(await field.isVisible(), false);
+    console.log("Passed at " + width + "px");
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

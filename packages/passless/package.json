@@ -1,0 +1,31 @@
+{
+  "name": "@conceptnothin/passless",
+  "version": "0.1.0",
+  "description": "Passwordless case studies for Next.js portfolios, with an optional confidentiality acknowledgment.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conceptnothin/passless.git",
+    "directory": "packages/passless"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "styles.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./styles.css"
+  },
+  "peerDependencies": {
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
