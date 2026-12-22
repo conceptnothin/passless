@@ -394,3 +394,32 @@ html:has(.pl-dialog[open]) {
     transform: translateY(6px) scale(0.98);
   }
 }
+.pl input[type="checkbox"][aria-invalid="true"] {
+  outline: 1.5px solid var(--pl-error, #ad2020);
+  outline-offset: 1px;
+}
+.pl [role="alert"] {
+  margin-top: -10px;
+}
+.pl .pl-check {
+  align-items: center;
+}
+.pl-icon {
+  color: var(--action);
+  background: color-mix(in srgb, var(--action) 7%, var(--paper));
+  border-radius: 15px;
+}
+.pl-sheet .pl-close {
+  width: 34px;
+  height: 34px;
+}
+.pl .pl-primary {
+  min-height: 50px;
+}
+.pl h2 {
+  font-size: 27px;
+  font-weight: 600;
+}
+.pl small {
+  font-size: 12px;
+}

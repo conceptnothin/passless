@@ -49,11 +49,15 @@ export function Form({
   demo,
   copy,
   theme,
+  transport,
+  onVerified,
 }: ReturnType<typeof policy> & {
   project: string;
   demo: boolean;
   copy?: Copy;
   theme?: Theme;
+  transport?: typeof post;
+  onVerified?: (data: { ticket: string }) => void;
 }) {
   const t = { ...defaults, ...copy };
   const style = Object.fromEntries(
@@ -75,6 +79,8 @@ export function Form({
   const [wait, setWait] = useState(0);
   const digits = useRef<HTMLInputElement>(null);
   const note = useId();
+  const checkNote = useId();
+  const [missing, setMissing] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const before = useRef(0);
   useLayoutEffect(() => {
@@ -110,7 +116,7 @@ export function Form({
     setPending(action);
     setError("");
     try {
-      const data = await post({
+      const data = await (transport ?? post)({
         project,
         email,
         accepted,
@@ -128,7 +134,7 @@ export function Form({
       } else if (data.ok) {
         setSuccess(true);
         setTimeout(
-          () => window.location.reload(),
+          () => (onVerified ? onVerified(data) : window.location.reload()),
           matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 460,
         );
       } else if (data.id) {
@@ -202,7 +208,7 @@ export function Form({
                 t.instructions.replace("{email}", email)
               )
             ) : (
-              t.intro.replace(
+              (demo ? t.demoIntro : t.intro).replace(
                 "{duration}",
                 days === 1
                   ? t.oneDay
@@ -214,6 +220,8 @@ export function Form({
             <div className="pl-digits">
               <input
                 ref={digits}
+                name="one-time-code"
+                enterKeyHint="done"
                 autoFocus
                 aria-label={t.code}
                 type="text"
@@ -267,9 +275,20 @@ export function Form({
                   <input
                     type="checkbox"
                     required
+                    aria-invalid={missing}
+                    aria-describedby={missing ? checkNote : undefined}
+                    onInvalid={(e) => {
+                      e.preventDefault();
+                      setMissing(true);
+                      setError("");
+                      e.currentTarget.focus();
+                    }}
                     checked={accepted}
                     disabled={!!pending}
-                    onChange={(e) => setAccepted(e.target.checked)}
+                    onChange={(e) => {
+                      setAccepted(e.target.checked);
+                      setMissing(false);
+                    }}
                   />
                   <span>{statement}</span>
                 </label>
@@ -277,6 +296,11 @@ export function Form({
             </>
           )}
         </div>
+        {missing && (
+          <div role="alert" id={checkNote}>
+            {t.acknowledgmentError}
+          </div>
+        )}
         {error && <div role="alert">{error}</div>}
         <button
           className="pl-primary"
@@ -287,23 +311,6 @@ export function Form({
             {pending && <i aria-hidden="true" />}
             {success && "✓ "}
             {button}
-            {!pending && !success && (
-              <svg
-                aria-hidden="true"
-                width="18"
-                height="18"
-                viewBox="0 0 18 18"
-                fill="none"
-              >
-                <path
-                  d="M2 9h13m-6-6 6 6-6 6"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
           </span>
         </button>
         {challenge ? (

@@ -35,10 +35,15 @@ export type Run = (
   args: string[],
 ) => Promise<number>;
 
-export function redis(url: string, token: string, namespace: string): Run {
+export function redis(url: string, token: string, namespace: string) {
   if (new URL(url).protocol !== "https:" || !token)
     throw Error("Check Upstash credentials");
-  return async (script, keys, args) => {
+  return async (
+    script: string,
+    keys: string[],
+    args: string[],
+    allowTicket = false,
+  ) => {
     const response = await fetch(url, {
       method: "POST",
       cache: "no-store",
@@ -58,6 +63,12 @@ export function redis(url: string, token: string, namespace: string): Run {
     });
     if (response.ok) {
       const data = await response.json();
+      if (
+        allowTicket &&
+        typeof data.result === "string" &&
+        /^\d{13}\.[0-9a-f]{64}$/.test(data.result)
+      )
+        return data.result;
       if (Number.isSafeInteger(data.result)) return data.result;
     }
     throw Error("Check Upstash connection and permissions");

@@ -1,17 +1,18 @@
 export const defaults = {
   open: "Read case study",
   close: "Close",
-  title: "Unlock case studies",
+  title: "Private case studies",
   codeTitle: "Check your inbox",
-  intro: "One code opens all case studies in this browser for {duration}.",
+  intro:
+    "We’ll email you a four-digit code. Access lasts {duration} in this browser.",
   duration: "{days} days",
   oneDay: "1 day",
   email: "Email",
   workEmail: "Work email",
   placeholder: "you@studio.com",
-  send: "Send code",
+  send: "Unlock Case Studies",
   sending: "Sending…",
-  verify: "Unlock case studies",
+  verify: "Verify code",
   verifying: "Checking…",
   success: "Access granted",
   instructions: "Enter the code sent to {email}. It expires in 10 minutes.",
@@ -24,8 +25,10 @@ export const defaults = {
   alertNote: "The owner receives your email, project and unlock time.",
   acknowledgmentNote:
     "The owner receives your email, project, unlock time and acknowledgment.",
-  demoNote: "Local demo. Use a made-up address. No email will be sent.",
-  demoSend: "Get demo code",
+  demoNote: "Demo mode · Use a sample email. No email is sent.",
+  demoIntro:
+    "Try a four-digit code to access every story for {duration} in this browser.",
+  demoSend: "Unlock Case Studies",
   demoTitle: "Enter your code",
   demoCode: "Local demo code",
   networkError: "Couldn’t connect. Please try again.",
@@ -34,7 +37,7 @@ export const defaults = {
   workError: "Please use your work email address.",
   codeError: "Incorrect or expired code. Try again or request a new one.",
   waitError: "Please wait {seconds} seconds before requesting another code.",
-  acknowledgmentError: "Please acknowledge the confidentiality request.",
+  acknowledgmentError: "Please check the box to continue.",
 };
 export type Copy = Partial<typeof defaults>;
 export type Theme = Partial<

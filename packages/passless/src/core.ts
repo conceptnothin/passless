@@ -29,7 +29,7 @@ export function policy(options: Options) {
     throw Error("rememberDays must be 1–365");
   const statement =
     options.confidentiality === true
-      ? "I’ll keep this work private and ask before sharing it."
+      ? "I’ll keep the work private."
       : options.confidentiality || "";
   if (typeof options.confidentiality === "string" && !statement.trim())
     throw Error("Enter a confidentiality statement or use false");

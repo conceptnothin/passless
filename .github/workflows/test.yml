@@ -21,6 +21,7 @@ jobs:
       - run: npm run build
       - run: npm run pack:passless
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:standalone
       - name: Exercise desktop and mobile
         run: |
           npm run dev &

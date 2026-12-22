@@ -9,9 +9,32 @@ The form opens in a **centered dialog on desktop** and a **bottom sheet on phone
   <img src="docs/mobile.png" alt="Mobile bottom sheet over the Atlas portfolio example" width="21%">
 </p>
 
-[Try the demo](#try-the-demo) · [Install](#install-in-an-existing-portfolio) · [Customize](#make-it-yours) · [Go live](#go-live) · [Privacy](#privacy-and-limits)
+[Use any site](#use-any-site) · [Try the demo](#try-the-demo) · [Install](#install-in-an-existing-portfolio) · [Customize](#make-it-yours) · [Go live](#go-live) · [Privacy](#privacy-and-limits)
+
+## Use any site
+
+**You can keep your portfolio on its current platform.** Choose the setup your site supports.
+
+| Your website | How to connect |
+| --- | --- |
+| HTML, WordPress, Webflow, Framer or another builder with page-level custom scripts | Add the link and script below. The popup appears over your existing page. |
+| A site that only accepts links | Link to a story on your reader. Readers verify there. |
+| Next.js App Router | Use [the package](#install-in-an-existing-portfolio) to unlock stories in place. |
+
+[Download the standalone reader](https://github.com/conceptnothin/passless/releases/download/v0.2.0/passless-standalone-0.2.0.zip) · [Setup and hosting guide](standalone/README.md)
+
+With the ZIP extracted, run `node server.mjs --demo` and visit [127.0.0.1:4310](http://127.0.0.1:4310). The standalone reader uses Node.js 22+ and has no install step. For a live site, host the reader on your own domain, add your private HTML stories and allow your portfolio origin. Then paste this into your public site, using your own reader URL.
+
+```html
+<a data-passless="atlas" href="https://work.example.com/work/atlas">Read case study</a>
+<script defer src="https://work.example.com/passless.js"></script>
+```
+
+After verification, the standalone reader opens the story on its own domain. Keep private content off public pages. The popup cannot make already published HTML private.
 
 ## Try the demo
+
+For the Next.js example, follow the steps below.
 
 Use Node.js 22 or later and npm. You can also fork this repo and edit [the example](example/app/page.tsx) as a starting point.
 
@@ -22,18 +45,20 @@ npm ci
 npm run dev
 ```
 
-Open [127.0.0.1:3000](http://127.0.0.1:3000). Click **Read case study**, use `alex@studio.example`, check the box and choose **Get demo code**. Enter the four digits shown in the popup. **Lock portfolio** resets access.
+Open [127.0.0.1:3000](http://127.0.0.1:3000). Click **Read case study**, use `alex@studio.example`, check the box and choose **Unlock Case Studies**. Enter the four digits shown in the popup. **Lock portfolio** resets access.
 
 The demo runs locally with temporary memory and sends no email. Use only sample content. You can change the checkbox, copy and theme in [example/passless.ts](example/passless.ts). The demo option only runs in development. Production requires the credentials below.
 
 ## Install in an existing portfolio
 
-Passless v0.1 targets Next.js 16 App Router, React 19 and the Node.js runtime. The site needs a server and JavaScript. Static export, Pages Router and sites hosted under a base path are outside the scope of this release.
+Already using another site builder? Follow [the standalone instructions](standalone/README.md). The rest of this section is for Next.js.
+
+The optional Next.js package targets Next.js 16 App Router, React 19 and the Node.js runtime. The site needs a server and JavaScript. Static export, Pages Router and sites hosted under a base path are outside the scope of this release.
 
 **1. Install the versioned package from GitHub Releases.** No fork, registry account or GitHub token is needed.
 
 ```sh
-npm install https://github.com/conceptnothin/passless/releases/download/v0.1.0/conceptnothin-passless-0.1.0.tgz
+npm install https://github.com/conceptnothin/passless/releases/download/v0.2.0/conceptnothin-passless-0.2.0.tgz
 ```
 
 **2. Create `passless.ts` next to the `app` folder.** If you use `src/app`, put this in `src/passless.ts`. Keep this file server-side.
@@ -45,7 +70,7 @@ export const { Gate, POST, hasAccess } = createPassless({
   name: 'Rowan Studio',
   projects: { atlas: 'Atlas transit redesign' },
   workEmailOnly: true,
-  confidentiality: 'I’ll keep this work private and ask before sharing it.',
+  confidentiality: 'I’ll keep the work private.',
   rememberDays: 30,
   demo: process.env.PASSLESS_DEMO === 'true',
 })
@@ -130,6 +155,8 @@ See [all copy keys and theme tokens](packages/passless/src/copy.ts) and [the sty
 
 ## Go live
 
+For standalone sites use the [reader deployment guide](standalone/README.md). For the Next.js package follow these steps.
+
 1. Verify a sending domain in [Resend](https://resend.com/domains) and [create an API key](https://resend.com/api-keys). Use a sender on that domain.
 2. Create a database in [Upstash Redis](https://console.upstash.com/redis). Copy its REST URL and read/write REST token. The store must allow Redis scripts.
 3. Generate a unique server secret with `openssl rand -hex 32`. Keep it stable between deployments.
@@ -149,6 +176,10 @@ PASSLESS_NOTIFY_TO=owner@portfolio.example
 
 5. Deploy your app with its normal Next.js server build. For the forked workspace use `npm ci` and `npm run build` at the repository root, then `npm run start -w example`. For a local production build use the exact local origin, including port. Use one canonical host in production and redirect aliases to it.
 6. Test with a fresh browser and an inbox you control. Confirm that the locked response excludes the story, a code arrives, opening a second study requires no new code and clicking **Lock portfolio** hides the private content again. Check owner alerts separately if enabled.
+
+## Email code autofill
+
+Passless uses a single `autocomplete="one-time-code"` input, visually split into four digits. Typing, pasting or accepting a suggested code submits it automatically. On supported Apple devices, [Mail can suggest email codes in Safari](https://www.apple.com/ios/ios-17/pdf/iOS_All_New_Features.pdf). [Connect Gmail to Apple Mail](https://support.apple.com/en-sg/102619) to use that route. Detection depends on the device and mail setup. A Gmail-only app setup may require copy and paste. Personal Gmail addresses require `workEmailOnly: false`. Company addresses hosted by Google Workspace can use the default setting.
 
 ## Privacy and limits
 
@@ -170,6 +201,6 @@ PASSLESS_NOTIFY_TO=owner@portfolio.example
 
 ## Contributing
 
-Run `npm test` for policy and request tests, `npm run build` for the example production build and `npm run pack:passless` to build a release archive. For browser tests, run `npx playwright install chromium` and `npm run dev`, then `npm run test:browser` in another terminal. Run `npm run build:package` after editing package source. CI runs the production scripts against a disposable Redis service with mocked email delivery.
+Run `npm test` for policy and request tests, `npm run build` for the example production build and `npm run pack:passless` to build a release archive. Run `npm run test:standalone` for the cross-site plain HTML integration after installing Chromium. For browser tests, run `npx playwright install chromium` and `npm run dev`, then `npm run test:browser` in another terminal. Run `npm run build:package` after editing package source. CI runs the production scripts against a disposable Redis service with mocked email delivery.
 
 [MIT license](LICENSE)

@@ -70,7 +70,7 @@ export function Sheet({
             el.querySelector("input")?.focus();
         }}
       >
-        {openLabel} <span aria-hidden="true">↗</span>
+        {openLabel}
       </button>
       <dialog
         ref={dialog}

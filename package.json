@@ -11,12 +11,16 @@
     "test": "npm run build:package && node --test tests/*.test.mjs",
     "build": "npm run build:package && npm run build -w example",
     "pack:passless": "npm run build:package && npm pack -w packages/passless",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "build:standalone": "npm run build:package && node standalone/build.mjs",
+    "demo:standalone": "npm run build:standalone && node standalone/dist/server.mjs --demo",
+    "test:standalone": "npm run build:standalone && node tests/standalone.mjs"
   },
   "devDependencies": {
     "@types/node": "22.13.10",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "esbuild": "^0.28.2",
     "playwright": "^1.66.1",
     "prettier": "3.6.2",
     "typescript": "5.9.3"

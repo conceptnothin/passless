@@ -3,7 +3,7 @@ import { createPassless } from "@conceptnothin/passless";
 export const { Gate, POST, hasAccess } = createPassless({
   name: "Rowan Studio",
   projects: { atlas: "Atlas transit redesign" },
-  confidentiality: "I’ll keep this work private and ask before sharing it.",
+  confidentiality: "I’ll keep the work private.",
   workEmailOnly: true,
   rememberDays: 30,
   notify: false,

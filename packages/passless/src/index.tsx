@@ -1,3 +1,4 @@
+import { mail, sendCode } from "./mail.js";
 import { cookies } from "next/headers.js";
 import { after, NextResponse } from "next/server.js";
 import type { ReactNode } from "react";
@@ -33,25 +34,6 @@ function settings(options: Options) {
       origin,
     ),
   };
-}
-
-async function mail(to: string, subject: string, text: string) {
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.PASSLESS_FROM;
-  if (!key || !from) throw Error("Configure Resend");
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(8000),
-    headers: {
-      Authorization: "Bearer " + key,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ from, to: [to], subject, text }),
-  });
-  if (!response.ok || !(await response.json()).id)
-    throw Error("Email delivery failed");
 }
 
 function reply(data: object, status = 200) {
@@ -134,13 +116,7 @@ export function createPassless(options: Options) {
             preview = code;
             return;
           }
-          await mail(
-            email,
-            "Your code for " + rules.name,
-            "Your code is " +
-              code +
-              ". Enter it in the same browser within 10 minutes. If you did not request access, ignore this email.",
-          );
+          await sendCode(email, code, rules.name);
         },
         process.env.VERCEL === "1"
           ? (request.headers.get("x-vercel-forwarded-for") ?? undefined)

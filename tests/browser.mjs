@@ -33,17 +33,25 @@ try {
     if (width < 640) assert.ok(Math.abs(box.y + box.height - 800) < 2);
     else assert.ok(Math.abs(box.y + box.height / 2 - 400) < 2);
     await field.fill("demo" + Date.now() + "@studio.example");
-    await page.getByText("Get demo code").click();
+    await page.getByText("Unlock Case Studies").click();
     assert.ok(
       await page.getByRole("checkbox").evaluate((el) => !el.validity.valid),
     );
-    await page.getByRole("checkbox").check();
+    await page.getByText("Please check the box to continue.").waitFor();
+    await page.getByLabel("I’ll keep the work private.").check();
+    await page
+      .getByText("Please check the box to continue.")
+      .waitFor({ state: "hidden" });
     assert.ok(
       await page.evaluate(() => document.body.scrollWidth <= window.innerWidth),
     );
 
-    await page.getByText("Get demo code").click();
+    await page.getByText("Unlock Case Studies").click();
     const digits = await page.locator(".pl-step strong").innerText();
+    assert.equal(
+      await page.getByLabel("Four-digit code").getAttribute("autocomplete"),
+      "one-time-code",
+    );
     await page.getByLabel("Four-digit code").fill(digits);
 
     await page.getByText("Start with the platform.").waitFor();
