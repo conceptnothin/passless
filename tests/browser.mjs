@@ -19,8 +19,12 @@ try {
       await open.click();
     }
     const field = page.getByLabel("Work email");
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    await dialog.evaluate((el) =>
+      Promise.all(el.getAnimations().map((animation) => animation.finished)),
+    );
     if (process.env.SCREENSHOT) {
-      await page.waitForTimeout(550);
       await page.screenshot({
         path: width === 1280 ? process.env.SCREENSHOT : "docs/mobile.png",
       });
