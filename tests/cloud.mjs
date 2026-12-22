@@ -4,8 +4,20 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
-const host = "https://work.example",
-  site = "https://studio.example";
+let landingHTML = "";
+const landing = new Miniflare(
+  convertV4MiniflareOptions({
+    https: true,
+    host: "127.0.0.1",
+    modules: true,
+    compatibilityDate: "2026-06-01",
+    script: "export default {fetch(req,env){return env.SITE.fetch(req)}}",
+    serviceBindings: {
+      SITE: () =>
+        new Response(landingHTML, { headers: { "Content-Type": "text/html" } }),
+    },
+  }),
+);
 const admin = randomUUID(),
   key = "re_" + randomUUID();
 const compiled = await build({
@@ -20,6 +32,8 @@ const compiled = await build({
 const sent = [];
 const mf = new Miniflare(
   convertV4MiniflareOptions({
+    https: true,
+    host: "127.0.0.1",
     modules: true,
     script: compiled.outputFiles[0].text,
     compatibilityDate: "2026-06-01",
@@ -36,7 +50,8 @@ const mf = new Miniflare(
 );
 let browser;
 try {
-  await mf.ready;
+  const host = (await mf.ready).origin;
+  const site = (await landing.ready).origin.replace("127.0.0.1", "localhost");
   const denied = await mf.dispatchFetch(host + "/settings", {
     method: "POST",
     headers: { origin: host },
@@ -44,26 +59,9 @@ try {
   });
   assert.equal(denied.status, 403);
   browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL });
-  const page = await browser.newPage();
+  const page = await browser.newPage({ ignoreHTTPSErrors: true });
   page.setDefaultTimeout(6000);
   page.on("pageerror", (e) => console.error(e.message));
-  await page.route(host + "/**", async (route) => {
-    const req = route.request(),
-      headers = await req.allHeaders();
-    const body = req.postDataBuffer();
-    const r = await mf.dispatchFetch(req.url(), {
-      method: req.method(),
-      headers,
-      body: body ?? undefined,
-      redirect: "manual",
-    });
-
-    await route.fulfill({
-      status: r.status,
-      body: Buffer.from(await r.arrayBuffer()),
-      headers: Object.fromEntries(r.headers),
-    });
-  });
   await page.goto(host + "/setup");
   await page.getByLabel("Setup password").fill(admin);
   await page.getByText("Open setup").click();
@@ -87,12 +85,7 @@ try {
     '<script defer src="' + host + '/passless.js"></script>',
   );
   const link = await page.locator("#links input").inputValue();
-  await page.route(site + "/**", (r) =>
-    r.fulfill({
-      contentType: "text/html",
-      body: '<a href="' + link + '">Read Atlas</a>' + snippet,
-    }),
-  );
+  landingHTML = '<a href="' + link + '">Read Atlas</a>' + snippet;
   await page.goto(site);
   await page.getByText("Read Atlas").click();
   await page.getByLabel("Work email").fill("reader@studio.example");
@@ -120,4 +113,5 @@ try {
 } finally {
   await browser?.close();
   await mf.dispose();
+  await landing.dispose();
 }
