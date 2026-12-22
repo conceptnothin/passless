@@ -1,6 +1,6 @@
 // Only the titles, styling and reader-facing settings go to the browser.
 export default {
-  name: "Rowan Studio",
+  name: "Passless",
   projects: { atlas: "Atlas transit redesign" },
   workEmailOnly: true,
   confidentiality: "I’ll keep the work private.",

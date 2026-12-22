@@ -147,7 +147,7 @@ export function Form({
         setSuccess(true);
         setTimeout(
           () => (onVerified ? onVerified(data) : window.location.reload()),
-          matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 460,
+          matchMedia("(prefers-reduced-motion: reduce)").matches ? 600 : 1200,
         );
       } else if (data.id) {
         switchStep(data);
@@ -195,7 +195,10 @@ export function Form({
             strokeLinejoin="round"
           >
             {success ? (
-              <path className="pl-tick" pathLength="1" d="m5 12 4 4L19 6" />
+              <>
+                <rect x="4.5" y="10" width="15" height="11" rx="3" />
+                <path d="M8 10V7a4 4 0 0 1 8 0m-4 8v2" />
+              </>
             ) : challenge ? (
               <>
                 <rect x="2" y="5" width="20" height="14" rx="3" />
@@ -328,28 +331,30 @@ export function Form({
           className="pl-primary"
           disabled={!!pending || success}
           data-success={success}
-          onPointerDown={(event) => {
-            if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-            const button = event.currentTarget;
-            const box = button.getBoundingClientRect();
-            const dot = button.querySelector("em")!;
-            dot.style.left = event.clientX - box.left + "px";
-            dot.style.top = event.clientY - box.top + "px";
-            dot.getAnimations().forEach((a) => a.cancel());
-            dot.animate(
-              [
-                { transform: "translate(-50%,-50%) scale(0)", opacity: 0.2 },
-                { transform: "translate(-50%,-50%) scale(1)", opacity: 0 },
-              ],
-              { duration: 420, easing: "ease-out" },
-            );
-          }}
         >
-          <em aria-hidden="true" />
-          <span aria-live="polite" key={button}>
-            {pending && <i aria-hidden="true" />}
-
-            {button}
+          <span aria-live="polite" aria-atomic="true">
+            <span key={button}>
+              {pending && <i aria-hidden="true" />}
+              {success && (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path
+                    className="pl-tick"
+                    pathLength="1"
+                    d="m7.6 12.2 3 3 5.9-6.3"
+                  />
+                </svg>
+              )}
+              {button}
+            </span>
           </span>
         </button>
         {challenge ? (

@@ -1,74 +1,134 @@
-import { Gate } from "../passless";
+import { Gate, hasAccess } from "../passless";
 import { LockButton } from "@conceptnothin/passless";
 
-export default function Page() {
+function Mark() {
+  return (
+    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M1 16A15 15 0 1 0 31 16 15 15 0 1 0 1 16m8-5.5a2.5 2.5 0 0 1 2.5-2.5h9a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 0 0 5v3a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 9 21.5v-3a2.5 2.5 0 0 0 0-5z"
+      />
+      <path d="M14 14a2 2 0 1 1 3.15 1.64L18 20h-4l.85-4.36A2 2 0 0 1 14 14" />
+    </svg>
+  );
+}
+
+function AccessPass({ open = false }: { open?: boolean }) {
+  return (
+    <div className="deck" aria-hidden="true">
+      <div className="leaf silver" />
+      <div className="leaf pearl" />
+      <div className="leaf pass">
+        <div className="foil" />
+        <svg
+          className="engraving"
+          viewBox="0 0 340 208"
+          fill="none"
+          stroke="url(#ink)"
+          strokeWidth=".72"
+        >
+          <defs>
+            <linearGradient id="ink" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop stopColor="#777" />
+              <stop offset=".46" stopColor="white" />
+              <stop offset=".7" stopColor="#999" />
+              <stop offset="1" stopColor="white" />
+            </linearGradient>
+          </defs>
+          {Array.from({ length: 56 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${-24 + i * 2} 241 C ${-58 + i * 4} ${-115 + i * 6.5}, ${173 + i * 2} ${340 - i * 5}, ${225 + i * 4} -32`}
+            />
+          ))}
+        </svg>
+        <div className="pass-brand">
+          <Mark />
+          Passless
+        </div>
+        <div className="serial">
+          {open ? "ACCESS GRANTED" : "PRIVATE ACCESS"}
+        </div>
+        <svg
+          className="seal"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          fill="none"
+        >
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path
+            d={open ? "M8 10V7a4 4 0 0 1 8 0" : "M8 10V7a4 4 0 0 1 8 0v3"}
+          />
+          <path d="M12 15v1" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+export default async function Page() {
+  const unlocked = await hasAccess();
   return (
     <>
-      <header>
-        <strong>Rowan Studio</strong>
-        <span>Product design</span>
+      <header className="mast">
+        <strong>
+          <Mark />
+          Passless
+        </strong>
+        <a href="https://github.com/conceptnothin/passless">
+          View on GitHub <span aria-hidden="true">↗</span>
+        </a>
       </header>
       <main>
-        <div className="art" aria-hidden="true">
-          <svg viewBox="0 0 480 300" fill="none" strokeWidth="20">
-            <path
-              stroke="#bababa"
-              d="M-30 48H90Q120 48 146 74L290 218Q310 238 340 238H520"
-            />
-            <path
-              stroke="#eeeeee"
-              d="M-30 235H105Q135 235 155 215L300 70Q320 50 350 50H510"
-            />
-            <path
-              stroke="#828282"
-              d="M-20 266H120Q150 266 170 246L315 101Q335 81 365 81H510"
-            />
-            <g stroke="#111111" strokeWidth="6" fill="#ffffff">
-              <circle cx="85" cy="48" r="12" />
-              <circle cx="365" cy="50" r="12" />
-              <circle cx="85" cy="266" r="12" />
-              <circle cx="365" cy="238" r="12" />
-              <rect
-                x="207"
-                y="129"
-                width="24"
-                height="58"
-                rx="12"
-                transform="rotate(-45 219 158)"
-              />
-            </g>
-          </svg>
-        </div>
-        <section>
-          <small>Transit design / 01</small>
-          <h1>Atlas</h1>
-          <p>Helping commuters find their next connection at a glance.</p>
-
-          <Gate project="atlas">
-            <article>
-              <small>FIELD NOTES / 01</small>
-              <h2>Start with the platform.</h2>
-              <p>
-                We watched riders pause at the bottom of the stairs. The
-                departure board sorted trains by time, but the first decision
-                was which staircase to take.
-              </p>
-              <p>
-                We grouped departures by platform and tested the new signs at
-                walking speed. Riders could choose a direction before they
-                reached the stairs.
-              </p>
-              <LockButton />
-            </article>
-          </Gate>
-        </section>
+        {!unlocked && (
+          <div className="intro">
+            <AccessPass />
+            <h1>
+              Private work. <span>No passwords.</span>
+            </h1>
+            <p>One four-digit email code unlocks your portfolio.</p>
+          </div>
+        )}
+        <Gate project="passless">
+          <article className="story">
+            <div className="story-head">
+              <span>Case study &nbsp; / &nbsp; 01</span>
+              <LockButton label="Replay demo" />
+            </div>
+            <h1>Inside Passless</h1>
+            <p>
+              When a recruiter opens a portfolio, the work is one click away.
+              Unless they have to go hunting for a password.
+            </p>
+            <div className="exhibit">
+              <AccessPass open />
+            </div>
+            <h2>Keep the reader on the page.</h2>
+            <p>
+              We kept the designer’s own project link. Selecting it opens a
+              small dialog on desktop or a sheet within thumb’s reach on mobile.
+              Closing it leaves the reader exactly where they started.
+            </p>
+            <h2>Four digits, one field.</h2>
+            <p>
+              Four boxes make a short code easy to scan. Underneath, a single
+              input lets the reader type, paste or accept an autofill
+              suggestion. The fourth digit submits the code.
+            </p>
+            <h2>Once is enough.</h2>
+            <p>
+              The checkmark appears after the server verifies the code. That
+              same browser can then open every story in the portfolio for the
+              access period the designer chose.
+            </p>
+            <a href="https://github.com/conceptnothin/passless#install-with-ai">
+              Add Passless to your portfolio ↗
+            </a>
+          </article>
+        </Gate>
       </main>
-      <footer>
-        Example portfolio{" "}
-        <a href="https://github.com/conceptnothin/passless">
-          Passless on GitHub ↗
-        </a>
-      </footer>
     </>
   );
 }

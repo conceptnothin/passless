@@ -14,7 +14,7 @@ export const defaults = {
   sending: "Sending…",
   verify: "Verify code",
   verifying: "Checking…",
-  success: "Access granted",
+  success: "Unlocked",
   instructions: "Enter the code sent to {email}. It expires in 10 minutes.",
   code: "Four-digit code",
   resend: "Resend code",

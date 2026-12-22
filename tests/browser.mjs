@@ -9,10 +9,10 @@ try {
     page.on("pageerror", (error) => console.error(error.message));
     const response = await page.goto(origin);
     assert.equal(response.status(), 200);
-    assert.ok(!(await response.text()).includes("Start with the platform"));
+    assert.ok(!(await response.text()).includes("Inside Passless"));
     assert.equal(await page.getByLabel("Work email").isVisible(), false);
     {
-      const open = page.getByRole("button", { name: "Read case study" });
+      const open = page.getByRole("button", { name: "Try the demo" });
       await open.click();
       await page.getByRole("button", { name: "Close" }).click();
       await page.getByRole("dialog").waitFor({ state: "hidden" });
@@ -60,13 +60,21 @@ try {
       .waitFor();
     await input.fill(digits === "0000" ? "0001" : "0000");
     await page.getByText(/Incorrect or expired/).waitFor();
+    if (width === 375) await page.emulateMedia({ reducedMotion: "reduce" });
     await input.fill(digits);
-    await page.getByText("Access granted").waitFor();
+    const success = page.getByRole("button", { name: "Unlocked" });
+    await success.locator(".pl-tick").waitFor();
+    assert.ok(await success.isDisabled());
+    const tick = success.locator(".pl-tick");
+    assert.equal(
+      await tick.evaluate((el) => getComputedStyle(el).animationName),
+      width === 375 ? "none" : "pl-tick",
+    );
 
-    await page.getByText("Start with the platform.").waitFor();
+    await page.getByText("Inside Passless").waitFor();
     await page.reload();
-    await page.getByText("Lock portfolio").click();
-    await page.getByRole("button", { name: "Read case study" }).waitFor();
+    await page.getByText("Replay demo").click();
+    await page.getByRole("button", { name: "Try the demo" }).waitFor();
     assert.equal(await field.isVisible(), false);
     console.log("Passed at " + width + "px");
     await page.close();

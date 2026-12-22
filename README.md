@@ -4,12 +4,40 @@ Share portfolio case studies without handing out a password. A reader clicks **R
 
 The form opens in a **centered dialog on desktop** and a **bottom sheet on phones**. Only the trigger appears on the page. Readers can close it, press Escape, or swipe down from the handle. Motion respects reduced-motion preferences.
 
+[Install with AI](#install-with-ai) · [Watch the 16-second demo](https://github.com/conceptnothin/passless/releases/download/v0.4.0/Passless-demo.mp4) · [Try it locally](#try-the-demo)
+
 <p>
-  <img src="docs/demo.png" alt="Desktop dialog with a work email field and a confidentiality checkbox" width="73%">
-  <img src="docs/mobile.png" alt="Mobile bottom sheet over the Atlas portfolio example" width="21%">
+  <a href="https://github.com/conceptnothin/passless/releases/download/v0.4.0/Passless-demo.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/demo.png"><img src="docs/passless.gif" alt="Passless demo from the launch button through email, confidentiality, four digits and the Unlocked checkmark" width="62%"></picture></a>
+  <img src="docs/mobile.png" alt="Mobile bottom sheet over the Passless demo" width="29%">
 </p>
 
-[Framer and Webflow](#connect-framer-or-webflow) · [Other options](#use-any-site) · [Try the demo](#try-the-demo) · [Install](#install-in-an-existing-portfolio) · [Customize](#make-it-yours) · [Go live](#go-live) · [Privacy](#privacy-and-limits)
+[Framer and Webflow](#connect-framer-or-webflow) · [Other options](#use-any-site) · [Next.js](#install-in-an-existing-portfolio) · [Customize](#make-it-yours) · [Go live](#go-live) · [Privacy](#privacy-and-limits)
+
+## Install with AI
+
+Copy this into Claude, ChatGPT, or your coding assistant. If it can’t open GitHub, attach this README and the guide for your platform. Keep API keys and private case studies out of chat.
+
+```text
+Add Passless to my portfolio using the current setup guides at
+https://github.com/conceptnothin/passless
+If you can’t open the repo, ask me for the README. Ask what platform I
+use and which projects to protect if that isn’t clear.
+
+Keep my design and use my existing links to open the work email popup
+or mobile bottom sheet. Use a four-digit code. Ask if I want the
+“I’ll keep the work private.” checkbox or owner notifications.
+
+For Framer or Webflow, walk me through Cloudflare and Resend in my own
+accounts and show me where to paste the script and links from /setup.
+For Next.js App Router, use the released package. For other sites, pick
+the simplest supported setup from the README.
+
+Edit the project if you can, or give me exact steps and snippets.
+Keep private content off public pages and assets. Show me where to save
+keys privately. Never ask for secrets in chat. Test with sample content,
+a wrong code and a successful unlock. Ask before publishing, sending
+real email or enabling paid services.
+```
 
 ## Connect Framer or Webflow
 
@@ -29,7 +57,7 @@ Point each existing button to its generated link and paste one script into your 
 | A site that only accepts links | Link to a story on your reader. Readers verify there. |
 | Next.js App Router | Use [the package](#install-in-an-existing-portfolio) to unlock stories in place. |
 
-[Download the standalone reader](https://github.com/conceptnothin/passless/releases/download/v0.3.0/passless-standalone-0.3.0.zip) · [Setup and hosting guide](standalone/README.md)
+[Download the standalone reader](https://github.com/conceptnothin/passless/releases/download/v0.4.0/passless-standalone-0.4.0.zip) · [Setup and hosting guide](standalone/README.md)
 
 With the ZIP extracted, run `node server.mjs --demo` and visit [127.0.0.1:4310](http://127.0.0.1:4310). The standalone reader uses Node.js 22+ and has no install step. For a live site, host the reader on your own domain, add your private HTML stories and allow your portfolio origin. Then paste this into your public site, using your own reader URL.
 
@@ -53,7 +81,7 @@ npm ci
 npm run dev
 ```
 
-Open [127.0.0.1:3000](http://127.0.0.1:3000). Click **Read case study**, use `alex@studio.example`, check the box and choose **Unlock Case Studies**. Enter the four digits shown in the popup. **Lock portfolio** resets access.
+Open [127.0.0.1:3000](http://127.0.0.1:3000). Click **Try the demo**, use `alex@studio.example`, check the box and choose **Unlock Case Studies**. Enter the four digits shown in the popup. The button changes to **Unlocked**, then the case study opens. **Replay demo** resets access.
 
 The demo runs locally with temporary memory and sends no email. Use only sample content. You can change the checkbox, copy and theme in [example/passless.ts](example/passless.ts). The demo option only runs in development. Production requires the credentials below.
 
@@ -66,7 +94,7 @@ The optional Next.js package targets Next.js 16 App Router, React 19 and the Nod
 **1. Install the versioned package from GitHub Releases.** No fork, registry account or GitHub token is needed.
 
 ```sh
-npm install https://github.com/conceptnothin/passless/releases/download/v0.3.0/conceptnothin-passless-0.3.0.tgz
+npm install https://github.com/conceptnothin/passless/releases/download/v0.4.0/conceptnothin-passless-0.4.0.tgz
 ```
 
 **2. Create `passless.ts` next to the `app` folder.** If you use `src/app`, put this in `src/passless.ts`. Keep this file server-side.
@@ -75,7 +103,7 @@ npm install https://github.com/conceptnothin/passless/releases/download/v0.3.0/c
 import { createPassless } from '@conceptnothin/passless'
 
 export const { Gate, POST, hasAccess } = createPassless({
-  name: 'Rowan Studio',
+  name: 'Your Portfolio',
   projects: { atlas: 'Atlas transit redesign' },
   workEmailOnly: true,
   confidentiality: 'I’ll keep the work private.',
@@ -174,7 +202,7 @@ For Framer and Webflow use the [Cloudflare setup](cloud/README.md). For standalo
 PASSLESS_DEMO=false
 PASSLESS_ORIGIN=https://portfolio.example
 PASSLESS_SECRET=replace-with-your-generated-secret
-PASSLESS_FROM="Rowan Studio <access@portfolio.example>"
+PASSLESS_FROM="Your Portfolio <access@portfolio.example>"
 RESEND_API_KEY=replace-me
 UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
 UPSTASH_REDIS_REST_TOKEN=replace-me
@@ -209,7 +237,7 @@ Passless uses a single `autocomplete="one-time-code"` input, visually split into
 
 ## Interaction design
 
-Passless uses native dialogs, CSS and the Web Animations API. References include [Transitions.dev](https://transitions.dev/) for modal and state changes, [Board UI](https://www.boardui.com/components/input-otp) for code entry and [Magic UI](https://magicui.design/docs/components/ripple-button) for press feedback. The implementation is custom and honors reduced motion.
+[Transitions.dev](https://transitions.dev/) is the single motion reference. The [button press](https://transitions.dev/transitions/button-press-and-hover/), [loading state](https://transitions.dev/transitions/button-loading/) and [success check](https://transitions.dev/transitions/success-check/) are adapted to native dialogs, CSS, SVG and the Web Animations API. No motion library is required. Change `copy.success` to customize “Unlocked”. Reduced motion keeps the confirmation visible without animating it.
 
 ## Contributing
 

@@ -49,7 +49,7 @@
   animation: pl-pop 0.32s var(--ease);
 }
 .pl-step,
-.pl-primary span,
+.pl-primary span span,
 .pl [role="alert"] {
   animation: pl-swap 0.32s var(--ease);
 }
@@ -182,7 +182,7 @@
   transform: scale(0.976);
 }
 .pl-primary[data-success="true"] {
-  animation: pl-pop 0.32s var(--ease);
+  animation: pl-settle 0.45s cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 .pl-actions {
   display: flex;
@@ -432,22 +432,26 @@ html:has(.pl-dialog[open]) {
   outline: 2px solid var(--pl-accent, #111);
   outline-offset: 3px;
 }
-.pl .pl-primary {
-  position: relative;
-  overflow: hidden;
+@keyframes pl-settle {
+  from {
+    transform: scale(0.975);
+  }
 }
-.pl-primary em {
-  position: absolute;
-  pointer-events: none;
-  border-radius: 50%;
-  width: 200%;
-  aspect-ratio: 1;
-  background: currentColor;
-  opacity: 0;
+.pl-primary[data-success="true"] svg {
+  width: 21px;
+  height: 21px;
+  animation: pl-stamp 0.5s cubic-bezier(0.34, 1.35, 0.64, 1) both;
+}
+@keyframes pl-stamp {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(3px) rotate(-20deg) scale(0.6);
+  }
 }
 .pl-tick {
   stroke-dasharray: 1;
-  animation: pl-tick 0.29s var(--ease) both;
+  animation: pl-tick 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
 }
 .pl-digits[data-ready="true"] span {
   background: var(--action);
