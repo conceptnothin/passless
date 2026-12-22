@@ -15,6 +15,7 @@ export const defaults = {
   verify: "Verify code",
   verifying: "Checking…",
   success: "Unlocked",
+  retry: "Try again",
   instructions: "Enter the code sent to {email}. It expires in 10 minutes.",
   code: "Four-digit code",
   resend: "Resend code",
@@ -50,7 +51,10 @@ export type Theme = Partial<
     | "border"
     | "accent"
     | "onAccent"
+    | "success"
+    | "onSuccess"
     | "error"
+    | "onError"
     | "radius"
     | "controlRadius"
     | "shadow"

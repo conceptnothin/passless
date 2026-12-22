@@ -4,10 +4,10 @@ Share portfolio case studies without handing out a password. A reader clicks **R
 
 The form opens in a **centered dialog on desktop** and a **bottom sheet on phones**. Only the trigger appears on the page. Readers can close it, press Escape, or swipe down from the handle. Motion respects reduced-motion preferences.
 
-[Install with AI](#install-with-ai) · [Watch the 16-second demo](https://github.com/conceptnothin/passless/releases/download/v0.4.0/Passless-demo.mp4) · [Try it locally](#try-the-demo)
+[Install with AI](#install-with-ai) · [Watch the demo](https://github.com/conceptnothin/passless/releases/download/v0.4.1/Passless-demo.mp4) · [Try it locally](#try-the-demo)
 
 <p>
-  <a href="https://github.com/conceptnothin/passless/releases/download/v0.4.0/Passless-demo.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/demo.png"><img src="docs/passless.gif" alt="Passless demo from the launch button through email, confidentiality, four digits and the Unlocked checkmark" width="62%"></picture></a>
+  <a href="https://github.com/conceptnothin/passless/releases/download/v0.4.1/Passless-demo.mp4"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/demo.png"><img src="docs/passless.gif" alt="Passless demo from the launch button through email, confidentiality, four digits and the Unlocked checkmark" width="62%"></picture></a>
   <img src="docs/mobile.png" alt="Mobile bottom sheet over the Passless demo" width="29%">
 </p>
 
@@ -57,7 +57,7 @@ Point each existing button to its generated link and paste one script into your 
 | A site that only accepts links | Link to a story on your reader. Readers verify there. |
 | Next.js App Router | Use [the package](#install-in-an-existing-portfolio) to unlock stories in place. |
 
-[Download the standalone reader](https://github.com/conceptnothin/passless/releases/download/v0.4.0/passless-standalone-0.4.0.zip) · [Setup and hosting guide](standalone/README.md)
+[Download the standalone reader](https://github.com/conceptnothin/passless/releases/download/v0.4.1/passless-standalone-0.4.1.zip) · [Setup and hosting guide](standalone/README.md)
 
 With the ZIP extracted, run `node server.mjs --demo` and visit [127.0.0.1:4310](http://127.0.0.1:4310). The standalone reader uses Node.js 22+ and has no install step. For a live site, host the reader on your own domain, add your private HTML stories and allow your portfolio origin. Then paste this into your public site, using your own reader URL.
 
@@ -83,7 +83,7 @@ npm run dev
 
 Open [127.0.0.1:3000](http://127.0.0.1:3000). Click **Try the demo**, use `alex@studio.example`, check the box and choose **Unlock Case Studies**. Enter the four digits shown in the popup. The button changes to **Unlocked**, then the case study opens. **Replay demo** resets access.
 
-The demo runs locally with temporary memory and sends no email. Use only sample content. You can change the checkbox, copy and theme in [example/passless.ts](example/passless.ts). The demo option only runs in development. Production requires the credentials below.
+The video shows the inbox instructions a reader sees on a live site. The local demo displays the code in the popup so you can test without sending email. It uses temporary memory. Use only sample content. You can change the checkbox, copy and theme in [example/passless.ts](example/passless.ts). The demo option only runs in development. Production requires the credentials below.
 
 ## Install in an existing portfolio
 
@@ -94,7 +94,7 @@ The optional Next.js package targets Next.js 16 App Router, React 19 and the Nod
 **1. Install the versioned package from GitHub Releases.** No fork, registry account or GitHub token is needed.
 
 ```sh
-npm install https://github.com/conceptnothin/passless/releases/download/v0.4.0/conceptnothin-passless-0.4.0.tgz
+npm install https://github.com/conceptnothin/passless/releases/download/v0.4.1/conceptnothin-passless-0.4.1.tgz
 ```
 
 **2. Create `passless.ts` next to the `app` folder.** If you use `src/app`, put this in `src/passless.ts`. Keep this file server-side.
@@ -152,6 +152,13 @@ Set `PASSLESS_DEMO=true` in `.env.local`, restart `npm run dev` and visit `http:
 
 ## Make it yours
 
+After an incorrect or expired code, the reader can type again immediately or select **Try again**. The checkmark and **Unlocked** appear only after verification succeeds. Use `theme.error` and `theme.success` to change the colors, and `copy.retry` and `copy.success` to change the labels.
+
+<p>
+  <img src="docs/retry.png" alt="Invalid code with a red Try again button" width="48%">
+  <img src="docs/unlocked.png" alt="Successful verification with a green Unlocked button" width="48%">
+</p>
+
 Add these options inside `createPassless({ ... })`. The form inherits your site's font by default. Load your fonts in your layout before referencing them.
 
 ```ts
@@ -164,6 +171,7 @@ copy: {
   codeTitle: 'Check your email',
   instructions: 'We sent four digits to {email}.',
   success: 'You’re in',
+  retry: 'Try again',
 },
 theme: {
   font: 'var(--font-sans, system-ui)',
@@ -172,6 +180,10 @@ theme: {
   fg: '#222222',
   accent: '#111111',
   onAccent: '#ffffff',
+  success: '#08764b',
+  onSuccess: '#ffffff',
+  error: '#b42318',
+  onError: '#ffffff',
   radius: '24px',
   controlRadius: '12px',
   backdrop: 'rgb(0 0 0 / 40%)',

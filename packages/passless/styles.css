@@ -4,6 +4,7 @@
   --soft: var(--pl-muted, #676767);
   --line: var(--pl-border, #e4e4e4);
   --action: var(--pl-accent, #111111);
+  --failure: var(--pl-error, #b42318);
   --curve: var(--pl-control-radius, 14px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color: var(--ink);
@@ -155,7 +156,8 @@
     0 2px 4px #0001;
   transition:
     transform 0.18s,
-    filter 0.18s;
+    filter 0.18s,
+    background-color 0.2s;
 }
 .pl-primary svg {
   width: 18px;
@@ -181,7 +183,20 @@
 .pl-primary:not(:disabled):active {
   transform: scale(0.976);
 }
-.pl-primary[data-success="true"] {
+.pl[data-status="success"] {
+  --action: var(--pl-success, #08764b);
+  --pl-on-accent: var(--pl-on-success, #fff);
+}
+.pl[data-status="error"] {
+  --action: var(--failure);
+  --pl-on-accent: var(--pl-on-error, #fff);
+}
+.pl[data-status="error"] .pl-digits span,
+.pl input[type="email"][aria-invalid="true"] {
+  border-color: var(--failure);
+  background: color-mix(in srgb, var(--failure) 4%, var(--paper));
+}
+.pl[data-status="success"] .pl-primary {
   animation: pl-settle 0.45s cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 .pl-actions {
@@ -208,7 +223,7 @@
   margin-top: -5px;
 }
 .pl [role="alert"] {
-  color: var(--pl-error, #181818);
+  color: var(--failure);
   font-size: 14px;
 }
 .pl-digits {
@@ -395,7 +410,7 @@ html:has(.pl-dialog[open]) {
   }
 }
 .pl input[type="checkbox"][aria-invalid="true"] {
-  outline: 1.5px solid var(--pl-error, #181818);
+  outline: 1.5px solid var(--failure);
   outline-offset: 1px;
 }
 .pl [role="alert"] {
@@ -437,7 +452,7 @@ html:has(.pl-dialog[open]) {
     transform: scale(0.975);
   }
 }
-.pl-primary[data-success="true"] svg {
+.pl[data-status="success"] .pl-primary svg {
   width: 21px;
   height: 21px;
   animation: pl-stamp 0.5s cubic-bezier(0.34, 1.35, 0.64, 1) both;

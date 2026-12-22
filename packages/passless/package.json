@@ -1,6 +1,6 @@
 {
   "name": "@conceptnothin/passless",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Passwordless case studies for Next.js portfolios, with an optional confidentiality acknowledgment.",
   "license": "MIT",
   "repository": {

@@ -81,6 +81,7 @@ export function Form({
   const digits = useRef<HTMLInputElement>(null);
   const note = useId();
   const checkNote = useId();
+  const errorNote = useId();
   const [missing, setMissing] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const before = useRef(0);
@@ -160,17 +161,21 @@ export function Form({
     }
     setPending("");
   }
+  const retry = !!challenge && !!error;
+  const restartEntry = retry && code.length < 4;
   const button = success
     ? t.success
-    : pending === "verify"
-      ? t.verifying
-      : pending
-        ? t.sending
-        : challenge
-          ? t.verify
-          : demo
-            ? t.demoSend
-            : t.send;
+    : retry
+      ? t.retry
+      : pending === "verify"
+        ? t.verifying
+        : pending
+          ? t.sending
+          : challenge
+            ? t.verify
+            : demo
+              ? t.demoSend
+              : t.send;
   return (
     <Sheet style={style} title={title} openLabel={t.open} closeLabel={t.close}>
       <form
@@ -181,6 +186,7 @@ export function Form({
           void submit(challenge ? "verify" : "send");
         }}
         aria-busy={!!pending}
+        data-status={success ? "success" : error ? "error" : undefined}
       >
         <div className="pl-icon" aria-hidden="true">
           <svg
@@ -248,6 +254,8 @@ export function Form({
                 enterKeyHint="done"
                 autoFocus
                 aria-label={t.code}
+                aria-invalid={!!error}
+                aria-describedby={error ? errorNote : undefined}
                 type="text"
                 required
                 inputMode="numeric"
@@ -288,7 +296,8 @@ export function Form({
                   maxLength={254}
                   value={email}
                   readOnly={!!pending}
-                  aria-describedby={note}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? errorNote : note}
                   onChange={(event) => {
                     setEmail(event.target.value);
                     setError("");
@@ -326,16 +335,30 @@ export function Form({
             {t.acknowledgmentError}
           </div>
         )}
-        {error && <div role="alert">{error}</div>}
+        {error && (
+          <div id={errorNote} role="alert">
+            {error}
+          </div>
+        )}
         <button
           className="pl-primary"
           disabled={!!pending || success}
           data-success={success}
+          type={restartEntry ? "button" : "submit"}
+          onClick={
+            restartEntry
+              ? (event) => {
+                  event.preventDefault();
+                  setError("");
+                  digits.current?.focus();
+                }
+              : undefined
+          }
         >
           <span aria-live="polite" aria-atomic="true">
             <span key={button}>
               {pending && <i aria-hidden="true" />}
-              {success && (
+              {(success || retry) && (
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -346,11 +369,15 @@ export function Form({
                   strokeLinejoin="round"
                 >
                   <circle cx="12" cy="12" r="10" />
-                  <path
-                    className="pl-tick"
-                    pathLength="1"
-                    d="m7.6 12.2 3 3 5.9-6.3"
-                  />
+                  {retry ? (
+                    <path d="m8.5 8.5 7 7m0-7-7 7" />
+                  ) : (
+                    <path
+                      className="pl-tick"
+                      pathLength="1"
+                      d="m7.6 12.2 3 3 5.9-6.3"
+                    />
+                  )}
                 </svg>
               )}
               {button}

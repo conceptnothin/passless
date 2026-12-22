@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL });
+// Button hover and focus transitions can be interrupted when the dialog resizes.
+async function expectBackground(button, expected) {
+  await button
+    .page()
+    .waitForFunction(
+      ({ element, color }) =>
+        getComputedStyle(element).backgroundColor === color,
+      { element: await button.elementHandle(), color: expected },
+      { timeout: 1500 },
+    );
+}
 const origin = process.env.DEMO_URL ?? "http://127.0.0.1:3000";
 try {
   for (const width of [1280, 375]) {
@@ -60,11 +71,21 @@ try {
       .waitFor();
     await input.fill(digits === "0000" ? "0001" : "0000");
     await page.getByText(/Incorrect or expired/).waitFor();
+    const retry = page.getByRole("button", { name: "Try again" });
+    assert.equal(await input.getAttribute("aria-invalid"), "true");
+    await expectBackground(retry, "rgb(180, 35, 24)");
+    if (width === 1280) {
+      await retry.click();
+      await page.getByRole("button", { name: "Verify code" }).waitFor();
+      assert.ok(await input.evaluate((el) => document.activeElement === el));
+      assert.equal(await input.getAttribute("aria-invalid"), "false");
+    }
     if (width === 375) await page.emulateMedia({ reducedMotion: "reduce" });
     await input.fill(digits);
     const success = page.getByRole("button", { name: "Unlocked" });
     await success.locator(".pl-tick").waitFor();
     assert.ok(await success.isDisabled());
+    await expectBackground(success, "rgb(8, 118, 75)");
     const tick = success.locator(".pl-tick");
     assert.equal(
       await tick.evaluate((el) => getComputedStyle(el).animationName),
